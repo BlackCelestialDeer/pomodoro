@@ -1,10 +1,10 @@
 # Lofi pomodoro
 
-A pomodoro timer in a drawn lofi room. Four themes (Rainy room, Night shift, Snow cabin, Sunny studio), each with its own screen that plays your own YouTube videos, picked at random.
+A pomodoro timer in a drawn lofi scene with a Dynamic Island style timer.
 
-## Run it on GitHub Pages
-1. Create a repo and add `index.html` to the root.
-2. Settings, Pages, deploy from the `main` branch, root folder.
-3. Open the Pages URL, then add YouTube links per theme under Settings.
+- Two themes: Cozy room (with a dog) and Coding desk.
+- The window follows your real time of day, the season and your local weather (Open-Meteo, set a city under Settings, Weather).
+- Breaks shift the mood lighting; the coding desk shows a game on the monitor during breaks.
+- Add YouTube links per theme under Settings, Videos; a random one plays on the TV or monitor during focus.
 
-Everything is stored in your browser (localStorage). No build step, no dependencies.
+Everything is stored in your browser (localStorage). One file, no build step.
