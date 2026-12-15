@@ -4,7 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-A lofi pomodoro timer drawn on a `<canvas>`, with a Dynamic Island style timer UI. The entire app is a single file, `index.html` (inline CSS and one inline `<script>`). No build step, no dependencies, no package manager, no tests, no linter.
+A lofi pomodoro timer drawn on a `<canvas>`, with a Dynamic Island style timer UI. No build step, no dependencies, no package manager, no tests, no linter.
+
+- `index.html`: markup only; links the CSS and loads the JS.
+- `css/`: `base.css` (page, canvas, in-scene TV/video controls, glass), `island.css` (Look switch, timer island, break card), `settings.css` (settings sheet).
+- `js/`: plain (non-module) scripts loaded in order by `index.html`: `core.js` (canvas setup, drawing helpers, world data) → `environment.js` (time of day, season, weather targets, window view) → `props.js` (props, procedural dog, seasonal decor) → `scenes.js` (layouts, `room()`/`code()`, New-look `imgRoom()`) → `state.js` (state, settings defaults, persistence, sound) → `services.js` (weather fetch, YouTube) → `ui.js` (timer, island, paint, settings pages) → `main.js` (event bindings, boot, `frame()` loop).
+
+All scripts share one global scope: top-level `let`/`const`/functions in one file are visible in the others. So load order only matters for code that *runs* at load time (top-level statements); calls inside functions can reach anything. New top-level names must not clash with `window` properties (that's why the screen-drawing function is `drawScreen`, not `screen`). Boot code that calls into everything must stay in `main.js`, the last script.
 
 `assets/` holds images used only by the "New" look of the Cozy room theme (painted room, foreground, fire frames, dog sprite sheets).
 
@@ -22,13 +28,13 @@ External services called at runtime: Open-Meteo forecast and geocoding APIs (wea
 
 ## Code style
 
-The script is written in a dense, minified-by-hand style: short identifiers, many statements per line, arrow helpers. Match that style when editing; don't reformat or "prettify" surrounding code. Section markers like `/* ===== boot ===== */` separate areas.
+The JS is written in a dense, minified-by-hand style: short identifiers, many statements per line, arrow helpers. Match that style when editing; don't reformat or "prettify" surrounding code. Section markers like `/* ===== boot ===== */` separate areas.
 
 Key short helpers: `$`/`$$` (querySelector/All), `R` (fillRect), `rr` (rounded rect), `ell`, `disc`, `poly`, `line`, `glow` (additive radial light), `mx` (mix two colours), `hx`/`css` (hex to RGB array and back), `cl` (clamp), `rng(seed)` (deterministic PRNG for procedural skylines).
 
 ## Architecture
 
-**Rendering loop.** `frame()` at the end of the script runs every animation frame. It eases global scene state toward targets, steps particles and the dog, then draws either `imgRoom()` (image-based "New" look) or `SCN[theme].f()` (`room()` or `code()`, fully procedural pixel-art drawing), then updates the DOM via `ui()`. `T` is the global animation clock; `rm` is reduced-motion (snaps easing and stops `T`).
+**Rendering loop.** `frame()` (in `js/main.js`) runs every animation frame. It eases global scene state toward targets, steps particles and the dog, then draws either `imgRoom()` (image-based "New" look) or `SCN[theme].f()` (`room()` or `code()`, fully procedural pixel-art drawing), then updates the DOM via `ui()`. `T` is the global animation clock; `rm` is reduced-motion (snaps easing and stops `T`).
 
 **Eased global state** (all 0..1 and interpolated each frame):
 - `L` light: `{sun, gold, p}` from `lightTarget()` — real local time vs sunrise/sunset (from weather data, or the `SUNT` monthly table), or a manual override `tov` via `TOV`.
@@ -50,4 +56,4 @@ Key short helpers: `$`/`$$` (querySelector/All), `R` (fillRect), `rr` (rounded r
 
 **UI.** The island (`#island`, variable `isl`) has states `compact`/`mini`/`open` (`setIsland`, `evalIsland`). Settings is a sheet (`#sheet`) rendered from the `PAGES` table by `renderPage()`, opened/closed with `openSheet`/`closeSheet`.
 
-**Persistence.** Everything is saved to `localStorage` under the single key `lofi-pomo` by `save()` and restored in the boot block. Settings live in `S`, merged over defaults `DEF` — when adding a setting, add its default to `DEF`; when adding other persisted state, add it to both `save()` and the boot restore.
+**Persistence.** Everything is saved to `localStorage` under the single key `lofi-pomo` by `save()` and restored in the boot block in `js/main.js`. Settings live in `S`, merged over defaults `DEF` — when adding a setting, add its default to `DEF`; when adding other persisted state, add it to both `save()` and the boot restore.
