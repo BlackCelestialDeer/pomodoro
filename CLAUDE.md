@@ -48,6 +48,6 @@ Key short helpers: `$`/`$$` (querySelector/All), `R` (fillRect), `rr` (rounded r
 
 **Video.** Per-theme YouTube link lists (`links`), current pick per theme (`picks`), cached titles (`titles`). The IFrame API is loaded lazily (`loadAPI`/`mount`); `should()` decides whether the video plays (during focus), `sync()` enforces it, `nextVid()` advances in list order.
 
-**UI.** The island (`#isl`) has states `compact`/`mini`/`open` (`setIsland`, `evalIsland`). Settings is a sheet (`#sheet`) rendered from the `PAGES` table by `renderPage()`, opened/closed with `openSheet`/`closeSheet`.
+**UI.** The island (`#island`, variable `isl`) has states `compact`/`mini`/`open` (`setIsland`, `evalIsland`). Settings is a sheet (`#sheet`) rendered from the `PAGES` table by `renderPage()`, opened/closed with `openSheet`/`closeSheet`.
 
 **Persistence.** Everything is saved to `localStorage` under the single key `lofi-pomo` by `save()` and restored in the boot block. Settings live in `S`, merged over defaults `DEF` — when adding a setting, add its default to `DEF`; when adding other persisted state, add it to both `save()` and the boot restore.
