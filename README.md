@@ -7,4 +7,4 @@ A pomodoro timer in a drawn lofi scene with a Dynamic Island style timer.
 - Breaks shift the mood lighting; the coding desk shows a game on the monitor during breaks.
 - Add YouTube links per theme under Settings, Videos; a random one plays on the TV or monitor during focus.
 
-Everything is stored in your browser (localStorage). One file, no build step.
+Everything is stored in your browser (localStorage). Plain HTML, CSS and JS, no build step.

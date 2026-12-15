@@ -1,0 +1,69 @@
+:root{color-scheme:dark;--ac:#ffb36b;--spr:cubic-bezier(.3,1.32,.45,1);--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b0a12;color:#fff;font:15px/1.45 var(--ui);overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+button{
+  font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  &:active{transform:scale(.92)}
+}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid rgba(255,255,255,.8);outline-offset:2px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* scene */
+#stage{position:fixed;inset:0;transition:filter 1.4s ease}
+#scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.9) contrast(.93) brightness(1.03) blur(.45px)}
+.grain,.vig{position:fixed;inset:0;pointer-events:none}
+.vig{background:radial-gradient(ellipse at 50% 46%,transparent 45%,rgba(20,10,30,.42))}
+@keyframes gr{0%{background-position:0 0}20%{background-position:-40px 30px}40%{background-position:60px -20px}60%{background-position:-10px 70px}80%{background-position:30px -50px}}
+
+/* in-scene TV / video */
+#tv{
+  position:absolute;overflow:hidden;opacity:0;transition:opacity .8s;background:#000;filter:saturate(.92) contrast(.97);
+  &.on{opacity:1}
+  & .glare,& .shade{position:absolute;inset:0;pointer-events:none}
+  & .glare{background:linear-gradient(155deg,rgba(255,255,255,.07),transparent 38%)}
+  & .shade{
+    background:rgba(8,8,14,.55);display:grid;place-items:center;opacity:0;transition:opacity .7s;pointer-events:auto;cursor:pointer;
+    & svg{width:16%;height:auto;max-width:30px;fill:rgba(255,255,255,.75);stroke:none}
+  }
+  &.paused .shade{opacity:1}
+  &.cued .shade{background:rgba(8,8,14,.8)}
+}
+#tv iframe,#yt{position:absolute;left:0;top:0;width:640px;height:360px;transform-origin:0 0;border:0;pointer-events:none}
+
+/* video controls */
+.vc{
+  position:absolute;left:6px;right:6px;bottom:6px;height:30px;display:flex;align-items:center;gap:6px;padding:0 8px 0 4px;border-radius:12px;background:rgba(12,12,18,.55);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);box-shadow:inset 0 .5px 0 rgba(255,255,255,.25);color:#fff;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .4s var(--spr);z-index:2;
+  #tv:hover &,#tv.touch &{opacity:1;transform:none}
+}
+.vb{
+  flex:none;width:24px;height:24px;border:0;border-radius:50%;background:none;display:grid;place-items:center;padding:0;color:#fff;transition:background .2s,transform .25s var(--spr);
+  &:hover{background:rgba(255,255,255,.16)}
+  & svg{width:14px;height:14px}
+  #tv.playing &.pp .p{opacity:0;transform:scale(.4) rotate(90deg)}
+  #tv.playing &.pp .q{opacity:1;transform:none}
+}
+.vbar{
+  flex:1;height:16px;display:flex;align-items:center;cursor:pointer;
+  & b{display:block;width:100%;height:3px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden;transition:height .2s}
+  &:hover b{height:5px}
+  & i{display:block;height:100%;width:0;background:#fff;border-radius:inherit}
+  #tv.live &{display:none}
+}
+#vtime{
+  flex:none;font-size:10.5px;font-weight:500;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.8);
+  #tv.live &{display:none}
+}
+.live-pill{
+  display:none;flex:1;align-items:center;gap:5px;font-size:11px;font-weight:600;color:rgba(255,255,255,.88);
+  &::before{content:"";width:6px;height:6px;border-radius:50%;background:#ff4d4d}
+  #tv.live &{display:flex}
+}
+
+/* glass surfaces */
+.glass{
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 55%,rgba(255,255,255,.06)),rgba(22,20,32,.36);-webkit-backdrop-filter:blur(16px) saturate(1.9) brightness(1.04);backdrop-filter:blur(16px) saturate(1.9) brightness(1.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.1),inset 0 0 0 .5px rgba(255,255,255,.22),0 16px 44px rgba(0,0,0,.36);
+  .refract &{backdrop-filter:url(#lens) blur(8px) saturate(1.9) brightness(1.04)}
+}
+.sheen{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(140px circle at var(--mx,50%) var(--my,-30%),rgba(255,255,255,.07),transparent 70%)}
