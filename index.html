@@ -535,25 +535,30 @@ function code(){
 const SQUAD=[[530,606],[842,604],[847,810],[522,810]];
 const IMG={},IMGSCR=[527,619.5,317,178.3],IMGSCRF=[527,607,317,203],SGLASS=[1320,503,98,100];
 const lcv=document.createElement('canvas');lcv.width=1536;lcv.height=1024;const lctx=lcv.getContext('2d');
-function loadNew(){if(IMG.room)return;const L2=(k,s)=>{const i=new Image();i.src=s;IMG[k]=i};L2('room','assets/room.webp');L2('bed','assets/bedfront.png');L2('fg','assets/fg.webp');['walk','sit','lie','stand'].forEach(k=>L2('d_'+k,`assets/d_${k}.png`));for(let i=0;i<6;i++)L2('fire'+i,`assets/fire${i}.jpg`)}
+function loadNew(){if(IMG.room)return;const L2=(k,s)=>{const i=new Image();i.src=s;IMG[k]=i};L2('room','assets/room.webp');L2('bed','assets/bedfront.png');L2('fg','assets/fg.webp');['walk','sitdown','sit','lie','stand'].forEach(k=>L2('d_'+k,`assets/d_${k}.png`));for(let i=0;i<6;i++)L2('fire'+i,`assets/fire${i}.jpg`)}
 const ok=i=>i&&i.complete&&i.naturalWidth;
 function ambCol(){const s=L.sun;let a=mx('#3f3b5a','#ffffff',s);a=mx(a,'#ffd0a8',L.gold*.45);a=mx(a,'#c4c8d4',W.cloud*s*.45);return mx(a,'#5a5472',DK*.42)}
-const DS={walk:8,sit:4,lie:4,stand:4};
+const DS={walk:10,sitdown:5,sit:6,lie:8,stand:6};
 function dfr(row,i){const im=IMG['d_'+row];if(!ok(im))return null;const n=DS[row],w=im.naturalWidth/n;return[im,((i%n)+n)%n*w,w,im.naturalHeight]}
+const DGRP={walk:'W',drink:'W',sit:'S',sitL:'S',look:'S',sleep:'L',lift:'L',peek:'L',stretch:'L'};let dTr={g:'L',from:'L',t:-9};
 function drawDogImg(){const happy=D.pet>0;let f;
-  switch(D.pose){
-    case'sleep':f=happy?dfr('lie',0):dfr('lie',Math.min(3,Math.floor((D.st||0)*2.2)));break;
-    case'lift':f=dfr('lie',0);break;
-    case'peek':f=dfr('lie',1);break;
-    case'stretch':f=dfr('lie',Math.max(0,3-Math.floor(D.hold*1.8)));break;
-    case'sit':case'sitL':f=dfr('sit',Math.floor(T*(happy||D.pose==='sitL'?10:5)));break;
-    case'look':f=dfr('sit',happy?Math.floor(T*10):0);break;
-    case'drink':f=dfr('lie',happy?0:1);break;
-    default:f=dfr('walk',Math.floor((D.wp||0)/16))}
-  if(!f)return;const[im,sx,sw,sh]=f,sc=1.22,w=sw*sc,h=sh*sc;let bob=0;if(D.pose==='sitL')bob=-Math.abs(Math.sin(T*4.6))*8;
-  cx.save();cx.translate(D.x,D.b+bob+4*sc);if(D.f>0)cx.scale(-1,1);ell(0,-4*sc,w*.3,7,'rgba(0,0,0,.2)');if(D.pose==='sleep')cx.scale(1,1+Math.sin(T*1.4)*.015);
+  const g=DGRP[D.pose]||'W';if(g!==dTr.g){dTr={g,from:dTr.g,t:T}}const tt=T-dTr.t,sd=Math.floor(tt*12);
+  if(dTr.from==='W'&&g!=='W'&&sd<5)f=dfr('sitdown',sd);
+  else if(dTr.from==='L'&&g==='W'&&sd<5)f=dfr('sitdown',4-sd);
+  else if(dTr.from==='S'&&g==='W'&&sd<5)f=dfr('sitdown',4-sd);
+  else switch(D.pose){
+    case'sleep':f=happy?dfr('lie',3):dfr('lie',Math.min(7,1+Math.floor(Math.max(0,tt-.4)*2.5)));break;
+    case'lift':f=dfr('lie',3);break;
+    case'peek':f=dfr('lie',4);break;
+    case'stretch':f=dfr('lie',Math.max(0,7-Math.floor(D.hold*3)));break;
+    case'sit':case'sitL':f=dfr('sit',Math.floor(T*(happy||D.pose==='sitL'?12:6)));break;
+    case'look':f=dfr('sit',happy?Math.floor(T*12):0);break;
+    case'drink':f=dfr('stand',Math.floor(T*(happy?12:6)));break;
+    default:f=dfr('walk',Math.floor((D.wp||0)/13))}
+  if(!f)return;const[im,sx,sw,sh]=f,sc=1.48,w=sw*sc,h=sh*sc;let bob=0;if(D.pose==='sitL')bob=-Math.abs(Math.sin(T*4.6))*8;
+  cx.save();cx.translate(D.x,D.b+bob+2*sc);if(D.f>0)cx.scale(-1,1);ell(0,-4*sc,w*.3,7,'rgba(0,0,0,.2)');if(D.pose==='sleep')cx.scale(1,1+Math.sin(T*1.4)*.015);
   cx.drawImage(im,sx,0,sw,sh,-w/2,-h,w,h);if(D.carry&&D.pose==='walk')line([[-w*.36,-h*.55],[-w*.42,-h*.3],[-w*.32,-h*.12],[-w*.26,-h*.4]],'#c0392b',3);cx.restore();
-  if(D.pose==='sleep'&&!happy&&(D.st||0)>1.5){cx.save();cx.scale(4,4);cx.translate(D.x/4-6,D.b/4-16);zz(mode==='focus'&&running?1-left()/dur('focus'):0);cx.restore()}}
+  if(D.pose==='sleep'&&!happy&&(D.st||0)>3.2){cx.save();cx.scale(4,4);cx.translate(D.x/4-6,D.b/4-16);zz(mode==='focus'&&running?1-left()/dur('focus'):0);cx.restore()}}
 function imgRoom(){
   const room=IMG.room;if(!ok(room)){R(0,0,P,Q,'#2a1d18');return}
   cx.save();cx.translate(114,57);cx.scale(4,4);const vw=92.5,vh=100;cx.beginPath();cx.rect(0,0,vw,vh);cx.clip();sky(0,0,vw,vh);bodies(0,0,vw,vh);clouds(0,0,vw,vh);precip(0,0,vw,vh);cx.restore();
