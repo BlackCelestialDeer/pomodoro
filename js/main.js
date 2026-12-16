@@ -37,7 +37,7 @@ function frame(now){if(document.hidden){looping=false;return}
   if(now-lt>1000){lt=now;LTc=lightTarget()}
   const k=rm?1:Math.min(1,dt*.6);L={sun:L.sun+(LTc.sun-L.sun)*k,gold:L.gold+(LTc.gold-L.gold)*k,p:LTc.p};
   const wt=wTarget(),kw=rm?1:Math.min(1,dt*.35);for(const key in W)W[key]+=(wt[key]-W[key])*kw;
-  const dkT=effDark()?1:0,dkMoving=Math.abs(dkT-DK)>.003;DK+=(dkT-DK)*(rm?1:Math.min(1,dt*.7));
+  const dkT=effDark()?1:0,dkMoving=Math.abs(dkT-DK)>.003;DK+=(dkT-DK)*(rm?1:Math.min(1,dt*2.2)); // ~1.5 s fade
   stepGlide(now);dogStep(dt);if(!rm)stepParticles(dt);
   const fading=now<fadeUntil,full=mode!=='focus'||fading,small=mode==='focus'||fading;
   if(full&&now-lastFull>=30){lastFull=now;drawRoom(false)}

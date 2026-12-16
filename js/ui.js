@@ -55,15 +55,15 @@ const nav=([p,l,v])=>`<button class="row" data-p="${p}"><span>${l}</span><span c
 const segs=(name,opts,val)=>`<div class="seg"><i class="pill"></i>${opts.map(([v,l])=>`<button data-c="${name}" data-v="${v}" aria-pressed="${v===val}">${l}</button>`).join('')}</div>`;
 const LIGHT=[['system','System'],['light','Light'],['dark','Dark']];
 const PAGES={
-  root:{t:'Settings',h:()=>`<div class="grp">${[['timer','Timer',`${S.focus} / ${S.short} / ${S.long} min`],['videos','Videos',vids.length?vids.length+' in list':'None'],['sound','Sound',S.vol>0?Math.round(S.vol*100)+'%':'Off'],['room','Room',city?city.name:LIGHT.find(l=>l[0]===S.roomLight)[1]]].map(nav).join('')}</div>`},
+  root:{t:'Settings',h:()=>`<div class="grp">${[['timer','Timer',`${S.focus} / ${S.short} / ${S.long} min`],['videos','Videos',vids.length?vids.length+' in list':'None'],['sound','Sound',S.vol>0?Math.round(S.vol*100)+'%':'Off'],['room','Room',city?city.name:'Your clock']].map(nav).join('')}</div>`},
   timer:{t:'Timer',h:()=>`<div class="grp">${STEPS.map(([k,l,u])=>`<div class="row"><span>${l}</span><div class="step"><button data-k="${k}" data-d="-1" aria-label="Decrease ${l}">${ICON.minus}</button><output id="o-${k}">${S[k]} <small>${u}</small></output><button data-k="${k}" data-d="1" aria-label="Increase ${l}">${ICON.plus}</button></div></div>`).join('')}</div>
     <div class="grp"><label class="row"><span>Start breaks automatically</span><input type="checkbox" class="sw" data-tg="autoBreak"${S.autoBreak?' checked':''}></label><label class="row"><span>Start focus automatically</span><input type="checkbox" class="sw" data-tg="autoFocus"${S.autoFocus?' checked':''}></label></div>`},
   videos:{t:'Videos',h:()=>`<div class="grp vgrp">${listHTML()}</div><p class="note">Videos and playlists play in list order and keep playing through your breaks. Paste a playlist link (or any link with list= in it) to add the whole playlist.</p>`},
   sound:{t:'Sound',h:()=>`<div class="grp"><div class="row"><span>Chime volume</span><input type="range" data-r="vol" min="0" max="1" step=".05" value="${S.vol}" aria-label="Chime volume"></div></div><p class="note">The chime plays when a session ends. Set it to zero to turn it off.</p>`},
   room:{t:'Room',h:()=>`<div class="lbl">Weather</div><div class="grp"><form class="srch" id="wsf"><input id="wq" placeholder="Search for a city" autocomplete="off" aria-label="City"><button class="pbtn">Search</button></form><div id="wres"></div>
     ${city?`<div class="row"><span>${esc(city.name)}<small class="sub">${esc(city.region)}</small></span><span class="v">${esc(wxText())}</span><button class="tbtn" data-a="nocity">Remove</button></div>`:''}</div>
-    <div class="lbl">Light</div><div class="grp pad">${segs('rl',LIGHT,S.roomLight)}</div>
-    <p class="note">Live weather and sunrise times from Open-Meteo, refreshed every 30 minutes. Without a city the room follows your clock.</p>`}};
+    <div class="lbl">Appearance</div><div class="grp pad">${segs('rl',LIGHT,S.roomLight)}</div>
+    <p class="note">Live weather and sunrise times from Open-Meteo, refreshed every 30 minutes. Without a city the room follows your clock. In dark appearance the room is always evening.</p>`}};
 function renderPage(p,dir){const h1=sh.offsetHeight;curPage=p;const pg=PAGES[p];
   sh.innerHTML=`<div class="ph">${p==='root'?`<h2>${pg.t}</h2>`:`<button class="back" data-p="root" aria-label="Back to settings">${ICON.back}Settings</button><h2>${pg.t}</h2>`}<button class="done" data-a="close">Done</button></div><div class="pg${dir>0?' inR':dir<0?' inL':''}">${pg.h()}</div>`;
   requestAnimationFrame(pills);

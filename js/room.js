@@ -88,8 +88,9 @@ const LS=.125,cvx=cx,lo=$('#roomlo');lo.width=RW*LS;lo.height=RH*LS;
 const mkLayer=sc=>{const c=document.createElement('canvas');c.width=RW*sc;c.height=RH*sc;return{c,x:c.getContext('2d'),sc}};
 const TGT={full:{x:cvx,l:mkLayer(1),sc:1},lo:{x:lo.getContext('2d'),l:mkLayer(LS),sc:LS}};
 let tg=TGT.full,roomDirty=true,fadeUntil=0;
-function drawRoom(small){tg=small?TGT.lo:TGT.full;cx=tg.x;paintRoom();cx=cvx}
-function ambCol(){const s=L.sun;let a=mx('#3f3b5a','#ffffff',s);a=mx(a,'#ffd0a8',L.gold*.45);a=mx(a,'#c4c8d4',W.cloud*s*.45);return mx(a,'#5a5472',DK*.42)}
+/* Dark appearance is always evening: while drawing, the light fades to night with DK (sun and sunrise/sunset glow off). */
+function drawRoom(small){tg=small?TGT.lo:TGT.full;cx=tg.x;const Lr=L;L={sun:L.sun*(1-DK),gold:L.gold*(1-DK),p:L.p};try{paintRoom()}finally{L=Lr;cx=cvx}}
+function ambCol(){const s=L.sun;let a=mx('#3f3b5a','#ffffff',s);a=mx(a,'#ffd0a8',L.gold*.45);a=mx(a,'#c4c8d4',W.cloud*s*.45);return mx(a,'#8a7c98',DK)} // dark: about 54%, warm purple-blue
 function paintRoom(){const room=IMG.room;const sc=tg.sc,lay=tg.l;cx.setTransform(sc,0,0,sc,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
   if(!ok(room)){R(0,0,RW,RH,'#2a1d18');return}
   // 1. sky and weather in the window area
@@ -103,7 +104,7 @@ function paintRoom(){const room=IMG.room;const sc=tg.sc,lay=tg.l;cx.setTransform
   poly(SQUAD,'#08080a');
   const fr=IMG['fire'+((T*7|0)%6)];if(ok(fr)){cx.save();cx.beginPath();cx.roundRect(SGLASS[0],SGLASS[1],SGLASS[2],SGLASS[3],[34,34,3,3]);cx.clip();cx.globalCompositeOperation='lighter';const s2=.36;cx.drawImage(fr,1369-140*s2,578-235*s2,280*s2,290*s2);cx.restore()}
   const night=Math.max(1-L.sun,DK),fl=.85+.15*Math.sin(T*9)*Math.sin(T*3.3);
-  glow(1369,560,90,'rgba(255,150,70,1)',.35*fl);glow(1369,600,480,'rgba(255,140,60,1)',(.1+.3*night)*fl);glow(1330,720,260,'rgba(255,150,80,1)',(.08+.2*night)*fl);
-  const la=Math.max(cl((.72-L.sun)*1.5),DK*.85);if(la>0){ell(1042,333,22,4,css([255,232,184],la));glow(1042,345,300,'rgba(255,190,120,1)',la*.45);glow(1010,700,240,'rgba(255,190,120,1)',la*.25)}
+  const fd=1+.45*DK;glow(1369,560,90,'rgba(255,150,70,1)',.35*fl*fd);glow(1369,600,480,'rgba(255,140,60,1)',(.1+.3*night)*fl*fd);glow(1330,720,260,'rgba(255,150,80,1)',(.08+.2*night)*fl*fd);
+  const la=Math.max(cl((.72-L.sun)*1.5),DK);if(la>0){ell(1042,333,22,4,css([255,232,184],la));glow(1042,345,300,'rgba(255,190,120,1)',la*.45);glow(1010,700,240,'rgba(255,190,120,1)',la*.25)}
   glow(300,470,320,'rgba(120,150,255,1)',(1-L.sun)*(1-W.cloud*.5)*.12);
-  if(vPlaying())glow(685,707,340,'rgba(170,195,255,1)',(.1+.22*night)*glideK)}
+  if(vPlaying())glow(685,707,340,'rgba(170,195,255,1)',(.1+.22*night)*(1+.6*DK)*glideK)}
