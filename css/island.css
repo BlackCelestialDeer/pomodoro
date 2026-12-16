@@ -1,10 +1,3 @@
-/* Old/New look switch */
-#look{
-  position:fixed;top:14px;left:14px;z-index:4;display:inline-flex;width:auto;border-radius:999px;background:rgba(22,20,32,.42);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);
-  & button{height:28px;font-size:12.5px;padding:0 12px}
-  body.sheet-open &{opacity:0;pointer-events:none}
-}
-
 /* timer island: data-s = compact | mini | open */
 .island{
   position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:4;width:244px;height:46px;border-radius:23px;overflow:hidden;transition:width .62s var(--spr),height .62s var(--spr),border-radius .62s var(--spr),top .62s var(--spr),opacity .35s;
@@ -118,62 +111,55 @@
   & svg{width:22px;height:22px}
 }
 
-/* now playing */
-.np{
-  display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 6px 6px 14px;border-radius:16px;background:rgba(0,0,0,.2);margin-bottom:12px;
-  & .t{
-    flex:1;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;
-    & small{display:block;font-size:11px;font-weight:400;color:rgba(255,255,255,.55)}
-  }
-  & .ib{
-    width:34px;height:34px;background:rgba(255,255,255,.08);
-    & svg{width:16px;height:16px}
-  }
-  & .chev2{flex:none;width:14px;height:14px;color:rgba(255,255,255,.5);transition:transform .4s var(--spr)}
-  &.lopen .chev2{transform:rotate(90deg)}
+/* video picker (island and Settings > Videos share the markup from video.js) */
+.pick{margin-bottom:12px}
+.vlist{
+  display:grid;gap:2px;max-height:196px;overflow:auto;padding:4px;border-radius:16px;background:rgba(0,0,0,.2);
+  .vgrp &{max-height:none;padding:0;background:none}
 }
-
-/* equaliser bars */
+.vi{
+  display:flex;align-items:center;border-radius:12px;transition:background .2s;
+  &:hover{background:rgba(255,255,255,.07)}
+  &.on{background:rgba(255,255,255,.12)}
+}
+.vp{
+  flex:1;display:flex;align-items:center;gap:10px;min-height:38px;border:0;background:none;padding:8px 4px 8px 10px;text-align:left;font-size:13px;font-weight:500;
+  &:active{transform:none}
+}
+.vt{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .eq{
-  flex:none;display:flex;gap:2px;align-items:flex-end;width:16px;height:14px;
-  & i{flex:1;height:25%;border-radius:1px;background:var(--ac);transition:height .4s}
-  .playing & i{
+  flex:none;display:flex;gap:2px;align-items:flex-end;width:11px;height:12px;opacity:0;transition:opacity .3s;
+  & i{flex:1;height:30%;border-radius:1px;background:var(--ac);transition:height .4s}
+  .vi.on &{opacity:1}
+  .vi.playing & i{
     animation:eq .9s ease-in-out infinite alternate;
     &:nth-child(2){animation-delay:-.3s}
     &:nth-child(3){animation-delay:-.6s}
-    &:nth-child(4){animation-delay:-.15s}
   }
 }
 @keyframes eq{from{height:20%}to{height:100%}}
-
-/* video list */
-.vl{
-  display:grid;gap:2px;margin:-6px 0 12px;padding:4px;border-radius:16px;background:rgba(0,0,0,.2);max-height:216px;overflow:auto;animation:vlin .4s var(--spr);
-  &[hidden]{display:none}
+.vx{
+  flex:none;width:28px;height:28px;margin-right:5px;border:0;border-radius:50%;background:none;display:grid;place-items:center;padding:0;color:rgba(255,255,255,.5);opacity:0;transition:opacity .2s,background .2s,color .2s,transform .25s var(--spr);
+  & svg{width:13px;height:13px}
+  .vi:hover &,&:focus-visible{opacity:1}
+  &:hover{background:rgba(255,255,255,.12);color:#fff}
+  @media (hover:none){opacity:1}
 }
-@keyframes vlin{from{opacity:0;transform:translateY(-6px)}}
-.vi{
-  display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:5px 8px 5px 5px;border-radius:12px;text-align:left;font-size:13px;font-weight:500;transition:background .2s;
-  &:hover{background:rgba(255,255,255,.07)}
-  &[aria-current=true]{background:rgba(255,255,255,.12)}
-  & img{flex:none;width:64px;height:36px;border-radius:7px;object-fit:cover;background:rgba(255,255,255,.08)}
-  & span{flex:1;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
-  & .eq{opacity:0}
-  &[aria-current=true] .eq{opacity:1}
+.vnone{margin:0;padding:9px 10px;font-size:13px;color:rgba(255,255,255,.55)}
+.vadd{
+  display:flex;gap:6px;margin-top:8px;
+  & input{flex:1;height:36px;border:0;border-radius:12px;background:rgba(0,0,0,.25);color:#fff;font:14px var(--ui);padding:0 12px;-webkit-user-select:text;user-select:text;
+    &::placeholder{color:rgba(255,255,255,.4)}}
+  &.shake{animation:shake .32s ease-in-out}
 }
-.np .add{border:0;background:rgba(255,255,255,.14);border-radius:999px;height:32px;padding:0 14px;font-size:13px;font-weight:500;transition:background .2s,transform .25s var(--spr)}
-.stat{text-align:center;font-size:12px;color:rgba(255,255,255,.55);margin-top:12px}
-
-/* break tip card */
-.brk{
-  position:fixed;top:72px;left:50%;z-index:3;max-width:calc(100vw - 32px);padding:12px 20px 13px;border-radius:20px;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,-10px) scale(.94);transition:opacity .5s,transform .65s var(--spr),top .62s var(--spr);
-  &.on{opacity:1;transform:translate(-50%,0)}
-  body[data-is=mini] &{top:30px}
-  body[data-is=open] &,body.sheet-open &{opacity:0}
-  & span{display:block;font-size:12px;font-weight:500;color:rgba(255,255,255,.7)}
-  & b{display:block;font-size:16px;font-weight:600}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.vab{
+  flex:none;border:0;height:36px;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.16);font-size:13.5px;font-weight:600;transition:background .2s,transform .25s var(--spr);
+  &:hover{background:rgba(255,255,255,.24)}
 }
-
-/* celebration particles */
-#fx span{position:fixed;left:50%;top:40px;z-index:5;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);pointer-events:none;animation:rise 2.6s cubic-bezier(.15,.7,.3,1) var(--d) both}
-@keyframes rise{0%{transform:translate(-50%,0) scale(.3);opacity:0}12%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),var(--dy)) scale(1);opacity:0}}
+.vmsg{
+  display:none;margin:6px 2px 0;font-size:12px;color:#ffb4a8;
+  &.on{display:block;animation:vmsg .3s ease-out}
+}
+@keyframes vmsg{from{opacity:0;transform:translateY(-3px)}}
+.stat{text-align:center;font-size:12px;color:rgba(255,255,255,.55)}

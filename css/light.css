@@ -1,16 +1,16 @@
-/* light room: overrides for body.light (set from the Room light setting); loaded last */
+/* light room: overrides for body.light (Room > Light, or the system setting); loaded last */
 body.light{
-  & #look{background:rgba(255,255,255,.62)}
   & .glass{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.5)),rgba(250,248,252,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 .5px rgba(0,0,0,.08),0 16px 44px rgba(40,30,60,.22);color:#1c1a24}
   & .sheet{background:linear-gradient(180deg,rgba(255,255,255,.84),rgba(255,255,255,.68))}
-  & #clab,& .brk span{color:rgba(28,26,36,.65)}
+  & #clab{color:rgba(28,26,36,.65)}
 
   /* buttons */
-  & .cbtn,& .ib,& .step button,& .chip,& .tbtn,& .np .add{background:rgba(0,0,0,.06)}
-  & .cbtn:hover,& .ib:hover,& .step button:hover,& .chip:hover,& .tbtn:hover{background:rgba(0,0,0,.11)}
+  & .cbtn,& .ib,& .step button,& .tbtn,& .vab{background:rgba(0,0,0,.06)}
+  & .cbtn:hover,& .ib:hover,& .step button:hover,& .tbtn:hover,& .vab:hover,& .vx:hover{background:rgba(0,0,0,.11)}
 
   /* inset panels */
-  & .seg,& .np,& .grp,& .vl{background:rgba(0,0,0,.05)}
+  & .seg,& .grp,& .vlist{background:rgba(0,0,0,.05)}
+  & .vgrp .vlist{background:none}
   & .seg button{color:rgba(28,26,36,.55)}
   & .seg button[aria-pressed=true]{color:#1c1a24}
   & .seg .pill{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
@@ -21,22 +21,24 @@ body.light{
   & .dots i.cur{background:transparent}
 
   /* primary buttons */
-  & .big,& .done,& .pbtn,& .chip[aria-pressed=true]{background:#1c1a24;color:#fff}
+  & .big,& .done,& .pbtn{background:#1c1a24;color:#fff}
+  & .empty .pbtn{background:#fff;color:#16131f}
 
   /* secondary text */
-  & .np .t small,& .stat,& .lbl,& .note,& .row .v,& .vh small,& .msg,& .res small,& .step output small,& .back,& .row .chev,& .np .chev2{color:rgba(28,26,36,.55)}
-  & .row+.row,& .row+.res,& .res+.res,& .vrow+.vrow{border-color:rgba(0,0,0,.07)}
+  & .stat,& .lbl,& .note,& .row .v,& .msg,& .res small,& .step output small,& .back,& .row .chev,& .sub,& .vnone,& .vx{color:rgba(28,26,36,.55)}
+  & .vmsg{color:#c2412d}
+  & .row+.row,& .row+.res,& .res+.res{border-color:rgba(0,0,0,.07)}
 
   /* form controls */
   & .sw{background:rgba(0,0,0,.14)}
   & .sw:checked{background:#34c759}
-  & textarea,& .srch input,& .nm{background:rgba(0,0,0,.06);color:#1c1a24}
-  & textarea::placeholder,& .srch input::placeholder,& .nm::placeholder{color:rgba(0,0,0,.35)}
+  & .srch input,& .vadd input{background:rgba(0,0,0,.06);color:#1c1a24}
+  & .srch input::placeholder,& .vadd input::placeholder{color:rgba(0,0,0,.35)}
   & input[type=range]{accent-color:#1c1a24}
 
   & .dig{text-shadow:none}
 
   /* list hover/current */
   & .vi:hover,& button.row:hover,& .back:hover{background:rgba(0,0,0,.05)}
-  & .vi[aria-current=true]{background:rgba(0,0,0,.08)}
+  & .vi.on{background:rgba(0,0,0,.08)}
 }

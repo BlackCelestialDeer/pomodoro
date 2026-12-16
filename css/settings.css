@@ -72,12 +72,6 @@ button.row{
 }
 input[type=range]{width:150px;accent-color:#fff}
 
-/* text inputs */
-.nm{
-  width:55%;height:38px;border:0;border-radius:10px;background:rgba(0,0,0,.25);color:#fff;font:16px var(--ui);padding:0 12px;text-align:right;-webkit-user-select:text;user-select:text;
-  &::placeholder{color:rgba(255,255,255,.35)}
-}
-
 /* city search */
 .srch{
   display:flex;gap:8px;padding:10px;
@@ -86,7 +80,6 @@ input[type=range]{width:150px;accent-color:#fff}
     &::placeholder{color:rgba(255,255,255,.4)}
   }
 }
-.pbtn{border:0;background:#fff;color:#16131f;font-weight:600;font-size:14px;height:40px;padding:0 16px;border-radius:12px;transition:transform .25s var(--spr)}
 .res{
   display:block;width:100%;border:0;background:none;text-align:left;padding:11px 14px;font-size:15px;transition:background .2s;
   &:hover{background:rgba(255,255,255,.06)}
@@ -94,29 +87,12 @@ input[type=range]{width:150px;accent-color:#fff}
 }
 .msg{padding:12px 14px;font-size:14px;color:rgba(255,255,255,.6)}
 
-/* chips */
-.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px}
-.chip{
-  border:0;background:rgba(255,255,255,.1);height:34px;padding:0 14px;border-radius:999px;font-size:13.5px;font-weight:500;transition:background .25s,color .25s,transform .25s var(--spr);
-  &:hover{background:rgba(255,255,255,.18)}
-  &[aria-pressed=true]{background:#fff;color:#16131f}
-}
-
-/* video link lists */
-.vrow{
-  padding:12px 14px;
-  & + .vrow{border-top:1px solid rgba(255,255,255,.08)}
-}
-.vh{
-  display:flex;align-items:center;margin-bottom:8px;font-size:15px;
-  & small{margin-left:auto;color:rgba(255,255,255,.55);font-size:12px}
-}
-textarea{
-  display:block;width:100%;min-height:62px;resize:vertical;border:0;border-radius:12px;background:rgba(0,0,0,.25);color:#fff;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;padding:9px 12px;-webkit-user-select:text;user-select:text;
-  &::placeholder{color:rgba(255,255,255,.35)}
-}
 .note{margin:8px 24px 0;font-size:12px;color:rgba(255,255,255,.5)}
 .tbtn{
   border:0;background:rgba(255,255,255,.1);height:34px;padding:0 14px;border-radius:999px;font-size:13.5px;font-weight:500;transition:background .2s,transform .25s var(--spr);
   &:hover{background:rgba(255,255,255,.18)}
 }
+.sub{display:block;font-size:12px;color:rgba(255,255,255,.5)}
+.grp.pad{padding:6px;& .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}}
+.vgrp{padding:8px}
+.row .tbtn{margin-left:10px}
