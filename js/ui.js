@@ -23,6 +23,7 @@ function checkTimer() {
 
 function startTimer(byHand) {
   audio();
+  clearDotsIfNewDay();
   if (st.remain <= 0) st.remain = dur(st.mode);
   st.endAt = Date.now() + st.remain;
   st.running = true;
@@ -43,11 +44,19 @@ function toggleTimer() {
   else startTimer(true);
 }
 
+/* The first press puts the session back to full time; a press when it already is also clears the dots. */
 function resetTimer() {
+  const alreadyFull = !st.running && st.remain === dur(st.mode);
+  if (alreadyFull) st.done = 0;
   st.running = false;
   clearTimeout(completionTimer);
   st.remain = dur(st.mode);
   afterChange();
+}
+
+/* The dots belong to one day: st.today.d is the day of the last finished focus session. */
+function clearDotsIfNewDay() {
+  if (st.done > 0 && st.today.d !== dkey()) st.done = 0;
 }
 
 function setMode(mode) {
@@ -73,6 +82,7 @@ function completeSession(how) {
   const from = st.mode;
   let next;
   if (from === 'focus') {
+    clearDotsIfNewDay();
     if (how !== 'skip') {
       roll();
       st.today.n++;
@@ -176,4 +186,4 @@ sh.addEventListener('input',e=>{const t=e.target;if(t.dataset.r){S[t.dataset.r]=
 addEventListener('vids-changed',paintVid);
 addEventListener('weather-changed',()=>{paintStat();if(curPage==='room')renderPage('room',0)});
 
-export{checkTimer,scheduleCompletion,toggleTimer,resetTimer,setMode,completeSession,isl,ist,openIsland,setIsland,evalIsland,closeIsland,pills,paint,ui,sh,openSheet,closeSheet};
+export{clearDotsIfNewDay,checkTimer,scheduleCompletion,toggleTimer,resetTimer,setMode,completeSession,isl,ist,openIsland,setIsland,evalIsland,closeIsland,pills,paint,ui,sh,openSheet,closeSheet};

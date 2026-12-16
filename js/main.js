@@ -3,7 +3,7 @@ import{st,vids,load}from'./state.js';
 import{mq,wxStale,fetchWx,dogBox,petDog,dogStep,stepParticles,drawRoom,markRoomDirty,takeDirty,initLight,stepLight,fadeUntil}from'./room.js';
 import{loadAPI,fetchTitle,listHTML,bindList}from'./video.js';
 import{cs,cox,coy,sizeTV,layout,glide,stepGlide,lapGlow}from'./stage.js';
-import{checkTimer,scheduleCompletion,toggleTimer,resetTimer,setMode,completeSession,isl,ist,openIsland,setIsland,evalIsland,closeIsland,pills,paint,ui,sh,openSheet,closeSheet}from'./ui.js';
+import{clearDotsIfNewDay,checkTimer,scheduleCompletion,toggleTimer,resetTimer,setMode,completeSession,isl,ist,openIsland,setIsland,evalIsland,closeIsland,pills,paint,ui,sh,openSheet,closeSheet}from'./ui.js';
 /* ===== bindings ===== */
 $('#cplay').onclick=e=>{e.stopPropagation();toggleTimer()};$('#go').onclick=()=>toggleTimer();$('#reset').onclick=resetTimer;$('#skip').onclick=()=>completeSession('skip');
 $('#gear').onclick=()=>openSheet();
@@ -28,7 +28,7 @@ setInterval(()=>{checkTimer();if(document.hidden){ui();return}evalIsland()},500)
 setInterval(()=>{if(wxStale())fetchWx()},6e4);
 
 /* ===== boot ===== */
-load();
+load();clearDotsIfNewDay();
 if(st.running){if(st.endAt<=Date.now())checkTimer();else scheduleCompletion()}
 initLight();
 sizeTV();layout();glide(st.mode==='focus'?0:1,true);paint();evalIsland();
