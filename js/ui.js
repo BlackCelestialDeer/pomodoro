@@ -64,8 +64,10 @@ function renderPage(p,dir){const h1=sh.offsetHeight;curPage=p;const pg=PAGES[p];
   sh.innerHTML=`<div class="ph">${p==='root'?`<h2>${pg.t}</h2>`:`<button class="back" data-p="root" aria-label="Back to settings">${ICON.back}Settings</button><h2>${pg.t}</h2>`}<button class="done" data-a="close">Done</button></div><div class="pg${dir>0?' inR':dir<0?' inL':''}">${pg.h()}</div>`;
   requestAnimationFrame(pills);
   if(dir&&!rm){const h2=sh.scrollHeight;sh.style.height=h1+'px';void sh.offsetHeight;sh.style.height=Math.min(h2,innerHeight-28)+'px';setTimeout(()=>sh.style.height='',460)}}
-function openSheet(p='root'){sh.classList.remove('closing');sh.hidden=false;document.body.classList.add('sheet-open');hov=false;opened=false;renderPage(p,0)}
-function closeSheet(){if(sh.hidden||sh.classList.contains('closing'))return;sh.classList.add('closing');curPage='';setTimeout(()=>{sh.hidden=true;sh.classList.remove('closing');document.body.classList.remove('sheet-open');evalIsland();paint()},rm?0:270)}
+let fromIsl=false; // settings was opened from the open island: Done returns there
+function openSheet(p='root'){fromIsl=ist==='open';sh.classList.remove('closing');sh.hidden=false;document.body.classList.add('sheet-open');hov=false;opened=false;renderPage(p,0)}
+/* back: return to the open island (Done); otherwise (outside click) dismiss both. */
+function closeSheet(back){if(sh.hidden||sh.classList.contains('closing'))return;opened=!!back&&fromIsl;sh.classList.add('closing');curPage='';setTimeout(()=>{sh.hidden=true;sh.classList.remove('closing');document.body.classList.remove('sheet-open');evalIsland();paint()},rm?0:270)}
 sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('.vgrp'))return;
   if(b.dataset.p){renderPage(b.dataset.p,b.dataset.p==='root'?-1:1);return}
   if(b.dataset.k){const[k,,u,lo,hi]=STEPS.find(s=>s[0]===b.dataset.k),d=+b.dataset.d,big=k!=='every'&&(d>0?S[k]>=10:S[k]>10),full=!running&&k===mode&&remain===dur(k);
@@ -73,7 +75,7 @@ sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.clos
     const o=$('#o-'+k);o.innerHTML=`${S[k]} <small>${u}</small>`;o.classList.remove('bump');void o.offsetWidth;o.classList.add('bump');paint();save();return}
   if(b.dataset.c==='rl'){S.roomLight=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c===b));pills();paint();save();return}
   if(b.dataset.city){city=JSON.parse(b.dataset.city);wxd=null;save();renderPage('room',0);fetchWx();return}
-  const a=b.dataset.a;if(a==='close')closeSheet();else if(a==='nocity'){city=null;wxd=null;save();renderPage('room',0);paintStat()}});
+  const a=b.dataset.a;if(a==='close')closeSheet(true);else if(a==='nocity'){city=null;wxd=null;save();renderPage('room',0);paintStat()}});
 bindList(sh);
 sh.addEventListener('submit',async e=>{if(e.target.id!=='wsf')return;e.preventDefault();const q=$('#wq').value.trim(),res=$('#wres');if(!q)return;res.innerHTML='<div class="msg">Searching</div>';
   try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=en&format=json`);const j=await r.json();const list=(j.results||[]);
