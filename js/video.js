@@ -1,7 +1,6 @@
 /* ===== video: one YouTube player, one list =====
    The player is created once and never moved in the DOM or paused by the app;
    stage.js only changes its CSS transform. List entries are video ids or 'list:<playlist id>'. */
-const VW=960,VH=540; // fixed base size of the player element (16:9)
 let player=null,yReady=false,yState=-1,errs=0,nowT=''; // nowT: title of the video playing inside the current playlist
 const vPlaying=()=>yReady&&yState===1;
 const isList=e=>e.startsWith('list:'),lid=e=>e.slice(5);
@@ -10,7 +9,7 @@ const vTitle=e=>titles[e]||(isList(e)?'Playlist ':'Video ')+(vids.indexOf(e)+1);
 function loadAPI(){if(window.YT&&YT.Player)return mount();if($('#ytapi'))return;window.onYouTubeIframeAPIReady=mount;const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)}
 function mount(){if(player||!cur)return;const pv={controls:1,playsinline:1,rel:0,iv_load_policy:3,modestbranding:1};
   if(isList(cur)){pv.listType='playlist';pv.list=lid(cur)}
-  player=new YT.Player('yt',{width:VW,height:VH,...(isList(cur)?{}:{videoId:cur}),playerVars:pv,
+  player=new YT.Player('yt',{width:TW,height:TH,...(isList(cur)?{}:{videoId:cur}),playerVars:pv,
     events:{onReady:()=>{yReady=true;paintVid()},onStateChange:onY,onError:()=>{if(listMore()){try{player.nextVideo()}catch(x){}return}if(++errs<=vids.length)nextVid()}}})}
 /* Load (and play) or cue an entry in the existing player. */
 function show(e,play){nowT='';if(isList(e)){const o={list:lid(e),listType:'playlist',index:0};play?player.loadPlaylist(o):player.cuePlaylist(o)}else play?player.loadVideoById(e):player.cueVideoById(e)}

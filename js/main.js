@@ -15,7 +15,8 @@ const onDog=e=>{const p=toRoom(e),b=dogBox();return p[0]>=b[0]&&p[0]<=b[2]&&p[1]
 $('#stage').addEventListener('pointerdown',e=>{if(!sh.hidden||ist==='open')return;if(onDog(e))petDog(toRoom(e))});
 $('#stage').addEventListener('pointermove',e=>{$('#stage').style.cursor=onDog(e)?'pointer':''});
 mq.addEventListener&&mq.addEventListener('change',paint);
-addEventListener('resize',()=>{layout();pills();if(ist==='open')setIsland('open')});
+// the transform follows a resize at once; resizing the player box and re-measuring wait until it settles
+let rsT=0;addEventListener('resize',()=>{layout();clearTimeout(rsT);rsT=setTimeout(()=>{sizeTV();pills();if(ist==='open')setIsland('open')},150)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&wxStale())fetchWx()});
 setInterval(()=>{check();evalIsland();if(document.hidden)ui()},500);
 setInterval(()=>{if(wxStale())fetchWx()},6e4);
@@ -24,7 +25,7 @@ setInterval(()=>{if(wxStale())fetchWx()},6e4);
 load();
 if(running){if(endAt<=Date.now())check();else arm()}
 L=lightTarget();W=wTarget();DK=effDark()?1:0;
-layout();glide(mode==='focus'?0:1,true);paint();evalIsland();
+sizeTV();layout();glide(mode==='focus'?0:1,true);paint();evalIsland();
 if(vids.length){loadAPI();vids.forEach(fetchTitle)}if(wxStale())fetchWx();
 
 /* ===== frame loop ===== */
