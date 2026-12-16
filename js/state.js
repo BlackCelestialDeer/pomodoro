@@ -14,17 +14,21 @@ const fm=m=>m<60?m+' min':(m/60|0)+'h '+(m%60)+'m';
 function roll(){const k=dkey();if(today.d!==k)today={d:k,n:0,m:0}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({v:2,S,mode,running,endAt,remain,done,today,vids,cur,titles,city,wxd}))}catch(e){}}
 
-/* YouTube id from a full URL, a short link or a bare id; null if it isn't one. */
-const ytId=u=>{u=String(u).trim();if(!u)return null;if(/^[\w-]{11}$/.test(u))return u;try{const x=new URL(u.includes('://')?u:'https://'+u);if(!/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/.test(x.hostname))return null;
-  if(x.hostname.endsWith('youtu.be')){const p=x.pathname.slice(1,12);return/^[\w-]{11}$/.test(p)?p:null}const v=x.searchParams.get('v');if(v&&/^[\w-]{11}/.test(v))return v.slice(0,11);const m=x.pathname.match(/\/(embed|live|shorts|v)\/([\w-]{11})/);return m?m[2]:null}catch(e){return null}};
+/* List entry from a video or playlist link, a short link or a bare id: an 11-char video id or 'list:<playlist id>'; null if it isn't one.
+   A link with list= adds the playlist, except a Mix (RD…) next to a video id: that adds the video. */
+const LISTID=/^(PL|OL|UU|FL|RD|LL|UL|EL|TL)[\w-]{10,}$/,VIDID=/^[\w-]{11}$/;
+const ytEntry=u=>{u=String(u).trim();if(!u)return null;if(u.startsWith('list:'))return LISTID.test(u.slice(5))?u:null;if(VIDID.test(u))return u;if(LISTID.test(u))return'list:'+u;
+  try{const x=new URL(u.includes('://')?u:'https://'+u);if(!/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/.test(x.hostname))return null;
+  let v=null;if(x.hostname.endsWith('youtu.be'))v=x.pathname.slice(1,12);else{const q=x.searchParams.get('v'),m=x.pathname.match(/\/(embed|live|shorts|v)\/([\w-]{11})/);v=q?q.slice(0,11):m?m[2]:null}if(v&&!VIDID.test(v))v=null;
+  const l=x.searchParams.get('list');if(l&&LISTID.test(l)&&!(v&&l.startsWith('RD')))return'list:'+l;return v}catch(e){return null}};
 
 function load(){let o;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!o)return;
   const s=o.S||{};S={...DEF};for(const k of['focus','short','long','every','vol','roomLight'])if(k in s)S[k]=s[k];
   S.auto='auto'in s?!!s.auto:'autoBreak'in s?!!s.autoBreak:DEF.auto;if(!['system','light','dark'].includes(S.roomLight))S.roomLight='system';
   if(o.mode in LBL)mode=o.mode;running=!!o.running;endAt=+o.endAt||0;remain=+o.remain||dur(mode);done=Math.min(+o.done||0,S.every);today=o.today||today;
   titles=o.titles||{};city=o.city||null;wxd=o.wxd||null;
-  if(Array.isArray(o.vids))vids=o.vids.filter(id=>ytId(id)===id);
-  else{const l=o.links||{},all=[l.room,l.code].join('\n').split(/\s+/).map(ytId).filter(Boolean);vids=[...new Set(all)]} // migrate per-theme lists
+  if(Array.isArray(o.vids))vids=o.vids.filter(e=>ytEntry(e)===e);
+  else{const l=o.links||{},all=[l.room,l.code].join('\n').split(/\s+/).map(ytEntry).filter(Boolean);vids=[...new Set(all)]} // migrate per-theme lists
   cur=vids.includes(o.cur)?o.cur:o.picks&&vids.includes(o.picks.room)?o.picks.room:vids[0]||null}
 
 /* ===== sound ===== */

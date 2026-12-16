@@ -25,7 +25,7 @@ body.light{
   & .empty .pbtn{background:#fff;color:#16131f}
 
   /* secondary text */
-  & .stat,& .lbl,& .note,& .row .v,& .msg,& .res small,& .step output small,& .back,& .row .chev,& .sub,& .vnone,& .vx{color:rgba(28,26,36,.55)}
+  & .vt small,& .stat,& .lbl,& .note,& .row .v,& .msg,& .res small,& .step output small,& .back,& .row .chev,& .sub,& .vnone,& .vx{color:rgba(28,26,36,.55)}
   & .vmsg{color:#c2412d}
   & .row+.row,& .row+.res,& .res+.res{border-color:rgba(0,0,0,.07)}
 

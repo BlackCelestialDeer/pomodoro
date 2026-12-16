@@ -1,6 +1,7 @@
 /* settings sheet */
 .sheet{
-  position:fixed;top:14px;left:50%;z-index:6;width:min(400px,calc(100vw - 24px));max-height:calc(100% - 28px);overflow:hidden auto;border-radius:30px;transform:translateX(-50%);transform-origin:top center;animation:sin .55s var(--spr);transition:height .45s var(--spr);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),rgba(24,22,34,.66);
+  position:fixed;top:14px;left:50%;z-index:6;width:min(400px,calc(100vw - 24px));max-height:calc(100% - 28px);overflow:hidden auto;border-radius:30px;transform:translateX(-50%);transform-origin:top center;animation:sin .55s var(--spr);transition:height .45s var(--spr);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),rgba(24,22,34,.66);scrollbar-width:none; /* no scrollbar in layout, so the content width never jumps */
+  &::-webkit-scrollbar{display:none}
   &[hidden]{display:none}
   &.closing{animation:sout .28s ease-in forwards}
 }

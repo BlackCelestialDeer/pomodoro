@@ -13,8 +13,8 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 /* room: blurred backdrop during focus, sharp on a break. Size and position are set by stage.js (cover crop). */
 #stage{position:fixed;inset:0;overflow:hidden}
 #room{
-  position:absolute;filter:blur(24px) brightness(.75);transform:scale(1.06);transition:filter .7s ease,transform .7s ease;
-  body.break &{filter:blur(0) brightness(1);transform:scale(1)}
+  position:absolute;filter:blur(24px) brightness(.5) saturate(.85);transform:scale(1.06);transition:filter .7s ease,transform .7s ease;
+  body.break &{filter:blur(0) brightness(1) saturate(1);transform:scale(1)}
 }
 
 /* video: a fixed 960×540 box, only ever placed by its matrix3d transform (stage.js).
