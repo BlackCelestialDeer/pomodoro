@@ -78,7 +78,7 @@
 
 /* rolling digits */
 .dig{
-  display:flex;justify-content:center;height:70px;margin:16px 0 10px;font:200 68px/1.03 -apple-system,"SF Pro Display",Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;text-shadow:0 4px 24px rgba(0,0,0,.25);
+  display:flex;justify-content:center;height:70px;margin:16px 0 10px;font:200 68px/1.03 -apple-system,"SF Pro Display",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;text-shadow:0 4px 24px rgba(0,0,0,.25);
   & .d{position:relative;width:.6em;height:1.03em;overflow:hidden}
   & .c{width:.3em}
   & i{

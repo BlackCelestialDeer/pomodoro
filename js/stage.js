@@ -1,3 +1,6 @@
+import{$,RW,RH,cv,rm,cl,ss,ease,homog}from'./core.js';
+import{SQUAD,lo,markRoomDirty}from'./room.js';
+import{player,playerReady,isPlaying}from'./video.js';
 /* ===== stage: room cover crop, video frame and the focus <-> laptop glide ===== */
 const tv=$('#tv');
 const KEEP=[500,1430]; // room x span (laptop, cushion, stove) kept visible when it fits
@@ -25,8 +28,8 @@ function lapQuad(){const Q=qScr=SQUAD.map(([x,y])=>[cox+x*cs,coy+y*cs]),wq=(Math
   const at=(a,b)=>lerpP(lerpP(Q[0],Q[1],a),lerpP(Q[3],Q[2],a),b);return[at(u,v),at(1-u,v),at(1-u,1-v),at(u,1-v)]}
 /* Resize the player box to the focus frame. Only its size changes: the iframe stays where it is in the DOM (never reloaded). */
 function sizeTV(){const[,,w,h]=frameRect();if(w===TW&&h===TH)return;TW=w;TH=h;tv.style.width=w+'px';tv.style.height=h+'px';
-  if(yReady&&player&&player.setSize)try{player.setSize(w,h)}catch(e){}applyGlide()}
-function layout(){cover();cv.style.cssText=lo.style.cssText=`width:${RW*cs}px;height:${RH*cs}px;left:${cox}px;top:${coy}px`;roomDirty=true;qFrame=rectQ(frameRect());qLap=lapQuad();applyGlide()}
+  if(playerReady&&player.setSize)try{player.setSize(w,h)}catch(e){}applyGlide()}
+function layout(){cover();cv.style.cssText=lo.style.cssText=`width:${RW*cs}px;height:${RH*cs}px;left:${cox}px;top:${coy}px`;markRoomDirty();qFrame=rectQ(frameRect());qLap=lapQuad();applyGlide()}
 function applyGlide(){if(!qFrame)return;const q=qFrame.map((p,i)=>lerpP(p,qLap[i],glideK)),w=Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1]),k=TW/w,f=1-ss(.55,1,glideK);
   tv.style.transform=homog(TW,TH,q);
   // the clip goes from around the frame (k=0: none) to the laptop screen, while the box goes from the frame to the cover quad
@@ -36,3 +39,7 @@ function applyGlide(){if(!qFrame)return;const q=qFrame.map((p,i)=>lerpP(p,qLap[i
 function glide(to,instant){glideTo=to;if(instant||rm){glideAnim=null;glideK=to;applyGlide();return}
   if(glideK===to){glideAnim=null;return}glideAnim={t0:performance.now(),from:glideK,d:GLIDE*Math.abs(to-glideK)}}
 function stepGlide(now){if(!glideAnim)return;const a=glideAnim,p=a.d?cl((now-a.t0)/a.d):1;glideK=lerp(a.from,glideTo,ease(p));applyGlide();if(p>=1){glideK=glideTo;glideAnim=null}}
+/* How much the video lights the room from the laptop: only while it plays there. */
+const lapGlow=()=>isPlaying()?glideK:0;
+
+export{tv,cs,cox,coy,sizeTV,layout,glide,stepGlide,lapGlow};

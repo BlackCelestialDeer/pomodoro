@@ -11,7 +11,7 @@
 /* page header */
 .ph{
   position:relative;display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:10px 12px 4px;
-  & h2{position:absolute;left:50%;transform:translateX(-50%);margin:0;font-size:17px;font-weight:600;white-space:nowrap}
+  & h2{position:absolute;left:50%;transform:translateX(-50%);margin:0;font-size:17px;font-weight:600;white-space:nowrap;outline:none} /* focus lands here when the sheet opens (tabindex=-1) */
 }
 .back{
   display:flex;align-items:center;gap:2px;border:0;background:none;color:rgba(255,255,255,.8);font-size:15px;height:36px;padding:0 10px 0 4px;border-radius:999px;transition:background .2s,transform .25s var(--spr);
