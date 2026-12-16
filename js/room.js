@@ -20,7 +20,7 @@ let L={sun:1,gold:0,p:.5},W={cloud:.25,rain:0,snow:0,fog:0},DK=0;
 let wxErr=false;
 async function fetchWx(){if(!city)return;try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,weather_code&daily=sunrise,sunset&timezone=auto&forecast_days=1`);if(!r.ok)throw 0;const j=await r.json();
   const hr=s=>{const t=String(s).split('T')[1].split(':');return +t[0]+(+t[1])/60};wxd={code:+j.current.weather_code,temp:Math.round(j.current.temperature_2m),rise:hr(j.daily.sunrise[0]),set:hr(j.daily.sunset[0]),at:Date.now()};wxErr=false;save()}catch(e){wxErr=true}
-  paintStat();if(curPage==='room')renderPage('room',0)}
+  roomDirty=true;paintStat();if(curPage==='room')renderPage('room',0)}
 const wxStale=()=>city&&(!wxd||Date.now()-wxd.at>30*6e4);
 const wxText=()=>wxd?`${wxd.temp}°, ${WMO(wxd.code)[4].toLowerCase()}`:wxErr?'Unavailable':'Loading';
 
@@ -82,17 +82,23 @@ function zz(x,y){cx.save();cx.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<3;
 function hearts(){for(const h of dog.hearts){if(h.t<0)continue;const a=1-h.t/1.6,y=h.y-h.t*56,x=h.x+Math.sin(h.t*4)*6,s=h.s*1.4;cx.globalAlpha=a;disc(x-s*.5,y,s*.6,'#ff6f91');disc(x+s*.5,y,s*.6,'#ff6f91');poly([[x-s*1.05,y+.2*s],[x+s*1.05,y+.2*s],[x,y+s*1.3]],'#ff6f91');cx.globalAlpha=1}}
 
 /* --- painted room pipeline --- */
-const lcv=document.createElement('canvas');lcv.width=RW;lcv.height=RH;const lctx=lcv.getContext('2d');
+/* The room is drawn at full size on #room for breaks, and at 1/8 on #roomlo (stretched and lightly blurred by CSS) during focus.
+   Each target has its own offscreen layer for the ambient tint. */
+const LS=.125,cvx=cx,lo=$('#roomlo');lo.width=RW*LS;lo.height=RH*LS;
+const mkLayer=sc=>{const c=document.createElement('canvas');c.width=RW*sc;c.height=RH*sc;return{c,x:c.getContext('2d'),sc}};
+const TGT={full:{x:cvx,l:mkLayer(1),sc:1},lo:{x:lo.getContext('2d'),l:mkLayer(LS),sc:LS}};
+let tg=TGT.full,roomDirty=true,fadeUntil=0;
+function drawRoom(small){tg=small?TGT.lo:TGT.full;cx=tg.x;paintRoom();cx=cvx}
 function ambCol(){const s=L.sun;let a=mx('#3f3b5a','#ffffff',s);a=mx(a,'#ffd0a8',L.gold*.45);a=mx(a,'#c4c8d4',W.cloud*s*.45);return mx(a,'#5a5472',DK*.42)}
-function drawRoom(){const room=IMG.room;cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
+function paintRoom(){const room=IMG.room;const sc=tg.sc,lay=tg.l;cx.setTransform(sc,0,0,sc,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
   if(!ok(room)){R(0,0,RW,RH,'#2a1d18');return}
   // 1. sky and weather in the window area
   cx.save();cx.translate(WIN[0],WIN[1]);cx.scale(4,4);const vw=92.5,vh=100;cx.beginPath();cx.rect(0,0,vw,vh);cx.clip();sky(0,0,vw,vh);bodies(0,0,vw,vh);clouds(0,0,vw,vh);precip(0,0,vw,vh);cx.restore();
   // 2. offscreen layer: room, dog, bed front, fg occlusion, hearts; tinted by ambient light and cut to the room's alpha
-  const main=cx;cx=lctx;cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation='source-over';cx.globalAlpha=1;cx.clearRect(0,0,RW,RH);cx.drawImage(room,0,0);
+  const main=cx;cx=lay.x;cx.setTransform(sc,0,0,sc,0,0);cx.globalCompositeOperation='source-over';cx.globalAlpha=1;cx.clearRect(0,0,RW,RH);cx.drawImage(room,0,0);
   drawDog();if(ok(IMG.bed))cx.drawImage(IMG.bed,915,712);if(ok(IMG.fg))cx.drawImage(IMG.fg,0,590);hearts();
   cx.globalCompositeOperation='multiply';cx.fillStyle=css(ambCol());cx.fillRect(0,0,RW,RH);cx.globalCompositeOperation='destination-in';cx.drawImage(room,0,0);cx.globalCompositeOperation='source-over';
-  cx=main;cx.drawImage(lcv,0,0);
+  cx=main;cx.drawImage(lay.c,0,0,RW,RH);
   // 3. laptop screen (the video lands on top of it), fire, glows
   poly(SQUAD,'#08080a');
   const fr=IMG['fire'+((T*7|0)%6)];if(ok(fr)){cx.save();cx.beginPath();cx.roundRect(SGLASS[0],SGLASS[1],SGLASS[2],SGLASS[3],[34,34,3,3]);cx.clip();cx.globalCompositeOperation='lighter';const s2=.36;cx.drawImage(fr,1369-140*s2,578-235*s2,280*s2,290*s2);cx.restore()}

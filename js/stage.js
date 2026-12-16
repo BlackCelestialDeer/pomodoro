@@ -22,7 +22,7 @@ function lapQuad(){const Q=SQUAD.map(([x,y])=>[cox+x*cs,coy+y*cs]),wq=(Math.hypo
 /* Resize the player box to the focus frame. Only its size changes: the iframe stays where it is in the DOM (never reloaded). */
 function sizeTV(){const[,,w,h]=frameRect();if(w===TW&&h===TH)return;TW=w;TH=h;tv.style.width=w+'px';tv.style.height=h+'px';
   if(yReady&&player&&player.setSize)try{player.setSize(w,h)}catch(e){}applyGlide()}
-function layout(){cover();cv.style.cssText=`width:${RW*cs}px;height:${RH*cs}px;left:${cox}px;top:${coy}px`;qFrame=rectQ(frameRect());qLap=lapQuad();applyGlide()}
+function layout(){cover();cv.style.cssText=lo.style.cssText=`width:${RW*cs}px;height:${RH*cs}px;left:${cox}px;top:${coy}px`;roomDirty=true;qFrame=rectQ(frameRect());qLap=lapQuad();applyGlide()}
 function applyGlide(){if(!qFrame)return;const q=qFrame.map((p,i)=>lerpP(p,qLap[i],glideK)),w=Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1]),k=TW/w,f=1-ss(.55,1,glideK);
   tv.style.transform=homog(TW,TH,q);tv.style.setProperty('--k',k);tv.style.setProperty('--f',f)}
 /* Glide toward 0 (focus frame) or 1 (laptop). Animated in JS: each corner is interpolated, then mapped with homog(). */

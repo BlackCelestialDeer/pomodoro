@@ -38,7 +38,7 @@ function announce(celebrate){isl.classList.remove('pop');void isl.offsetWidth;is
 /* ===== paint ===== */
 function paintStat(){const own=today.d===dkey(),n=own?today.n:0,m=own?today.m:0,w=city?`${city.name} ${wxd?wxText().toLowerCase():''}`.trim():'';
   $('#stat').textContent=(w?w+'  ·  ':'')+(n?`Today: ${n} session${n>1?'s':''}, ${fm(m)}`:'No sessions yet today')}
-function paint(){const b=document.body;b.classList.toggle('light',!effDark());b.style.setProperty('--ac',AC[mode]);b.classList.toggle('break',mode!=='focus');isl.classList.toggle('running',running);
+function paint(){const b=document.body;b.classList.toggle('light',!effDark());b.style.setProperty('--ac',AC[mode]);const brk=mode!=='focus';if(brk!==b.classList.contains('break')){fadeUntil=performance.now()+750;drawRoom(!brk)}b.classList.toggle('break',brk);roomDirty=true;isl.classList.toggle('running',running);
   $$('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));pills();
   if(lastMode!==mode){const c=$('#clab');c.textContent=LBL[mode];if(lastMode){c.classList.remove('swap');void c.offsetWidth;c.classList.add('swap')}lastMode=mode}
   const dots=$('#dots');if(dots.children.length!==S.every)dots.innerHTML='<i></i>'.repeat(S.every);[...dots.children].forEach((d,i)=>{d.className=(i<done?'on':'')+(mode==='focus'&&i===done&&running?' cur':'')});

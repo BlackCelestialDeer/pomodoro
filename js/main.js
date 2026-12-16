@@ -17,8 +17,8 @@ $('#stage').addEventListener('pointermove',e=>{$('#stage').style.cursor=onDog(e)
 mq.addEventListener&&mq.addEventListener('change',paint);
 // the transform follows a resize at once; resizing the player box and re-measuring wait until it settles
 let rsT=0;addEventListener('resize',()=>{layout();clearTimeout(rsT);rsT=setTimeout(()=>{sizeTV();pills();if(ist==='open')setIsland('open')},150)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&wxStale())fetchWx()});
-setInterval(()=>{check();evalIsland();if(document.hidden)ui()},500);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;roomDirty=true;loop();if(wxStale())fetchWx()});
+setInterval(()=>{check();if(document.hidden){ui();return}evalIsland()},500);
 setInterval(()=>{if(wxStale())fetchWx()},6e4);
 
 /* ===== boot ===== */
@@ -28,16 +28,20 @@ L=lightTarget();W=wTarget();DK=effDark()?1:0;
 sizeTV();layout();glide(mode==='focus'?0:1,true);paint();evalIsland();
 if(vids.length){loadAPI();vids.forEach(fetchTitle)}if(wxStale())fetchWx();
 
-/* ===== frame loop ===== */
-let last=performance.now(),lt=0,LTc=L,lastDraw=0;
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!rm)T+=dt;
+/* ===== frame loop =====
+   Breaks: the full room at up to 30 fps. Focus at rest: only the small blurred room, every 2 s or when something changed
+   (roomDirty: resize, mode, weather; or the light easing). During the 700 ms cross-fade both are drawn. Nothing runs while hidden. */
+let last=performance.now(),lt=0,LTc=L,lastFull=0,lastLo=0,looping=false;
+function frame(now){if(document.hidden){looping=false;return}
+  const dt=Math.min(.05,(now-last)/1000);last=now;if(!rm)T+=dt;
   if(now-lt>1000){lt=now;LTc=lightTarget()}
   const k=rm?1:Math.min(1,dt*.6);L={sun:L.sun+(LTc.sun-L.sun)*k,gold:L.gold+(LTc.gold-L.gold)*k,p:LTc.p};
   const wt=wTarget(),kw=rm?1:Math.min(1,dt*.35);for(const key in W)W[key]+=(wt[key]-W[key])*kw;
-  DK+=((effDark()?1:0)-DK)*(rm?1:Math.min(1,dt*.7));
+  const dkT=effDark()?1:0,dkMoving=Math.abs(dkT-DK)>.003;DK+=(dkT-DK)*(rm?1:Math.min(1,dt*.7));
   stepGlide(now);dogStep(dt);if(!rm)stepParticles(dt);
-  // the room is heavily blurred during focus: redraw it at ~12 fps there, every frame otherwise
-  const focusRest=mode==='focus'&&!glideAnim&&glideK===0&&!dog.seq.length&&!dog.hearts.length;
-  if(!focusRest||now-lastDraw>80){lastDraw=now;drawRoom()}
-  ui();requestAnimationFrame(frame)}
-requestAnimationFrame(frame);
+  const fading=now<fadeUntil,full=mode!=='focus'||fading,small=mode==='focus'||fading;
+  if(full&&now-lastFull>=30){lastFull=now;drawRoom(false)}
+  if(small&&(roomDirty||fading||(dkMoving&&now-lastLo>=30)||now-lastLo>=2000)){lastLo=now;drawRoom(true)}
+  roomDirty=false;ui();requestAnimationFrame(frame)}
+function loop(){if(looping||document.hidden)return;looping=true;last=performance.now();requestAnimationFrame(frame)}
+loop();
