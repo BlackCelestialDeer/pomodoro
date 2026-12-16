@@ -1,5 +1,5 @@
 /* ===== bindings ===== */
-$('#cplay').onclick=e=>{e.stopPropagation();toggle()};$('#go').onclick=()=>toggle();$('#reset').onclick=reset;$('#skip').onclick=()=>complete(false,true);
+$('#cplay').onclick=e=>{e.stopPropagation();toggle()};$('#go').onclick=()=>toggle();$('#reset').onclick=reset;$('#skip').onclick=()=>complete('skip');
 $('#gear').onclick=()=>openSheet();
 $('#fs').onclick=()=>{try{const d=document;if(d.fullscreenElement)d.exitFullscreen();else{const p=d.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}}catch(e){}};
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
@@ -22,7 +22,7 @@ setInterval(()=>{if(wxStale())fetchWx()},6e4);
 
 /* ===== boot ===== */
 load();
-if(running){if(endAt<=Date.now())complete(false);else arm()}
+if(running){if(endAt<=Date.now())check();else arm()}
 L=lightTarget();W=wTarget();DK=effDark()?1:0;
 layout();glide(mode==='focus'?0:1,true);paint();evalIsland();
 if(vids.length){loadAPI();vids.forEach(fetchTitle)}if(wxStale())fetchWx();

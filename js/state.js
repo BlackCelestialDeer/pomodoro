@@ -1,7 +1,7 @@
 /* ===== state ===== */
 const LBL={focus:'Focus',short:'Short break',long:'Long break'};
 const AC={focus:'#ffb36b',short:'#79d6c4',long:'#c9b4ff'};
-const DEF={focus:25,short:5,long:15,every:4,auto:true,vol:.7,roomLight:'system'};
+const DEF={focus:25,short:5,long:15,every:4,autoBreak:true,autoFocus:false,vol:.7,roomLight:'system'};
 const KEY='lofi-pomo';
 let S={...DEF},mode='focus',running=false,endAt=0,remain=DEF.focus*6e4,done=0,today={d:'',n:0,m:0},to=0;
 let vids=[],cur=null,titles={}; // video list (YouTube ids), current id, cached titles
@@ -12,7 +12,7 @@ const left=()=>running?Math.max(0,endAt-Date.now()):remain;
 const fmt=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 const fm=m=>m<60?m+' min':(m/60|0)+'h '+(m%60)+'m';
 function roll(){const k=dkey();if(today.d!==k)today={d:k,n:0,m:0}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({v:2,S,mode,running,endAt,remain,done,today,vids,cur,titles,city,wxd}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:3,S,mode,running,endAt,remain,done,today,vids,cur,titles,city,wxd}))}catch(e){}}
 
 /* List entry from a video or playlist link, a short link or a bare id: an 11-char video id or 'list:<playlist id>'; null if it isn't one.
    A link with list= adds the playlist, except a Mix (RD…) next to a video id: that adds the video. */
@@ -24,7 +24,9 @@ const ytEntry=u=>{u=String(u).trim();if(!u)return null;if(u.startsWith('list:'))
 
 function load(){let o;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!o)return;
   const s=o.S||{};S={...DEF};for(const k of['focus','short','long','every','vol','roomLight'])if(k in s)S[k]=s[k];
-  S.auto='auto'in s?!!s.auto:'autoBreak'in s?!!s.autoBreak:DEF.auto;if(!['system','light','dark'].includes(S.roomLight))S.roomLight='system';
+  if(o.v>=3){S.autoBreak=!!(s.autoBreak??DEF.autoBreak);S.autoFocus=!!(s.autoFocus??DEF.autoFocus)}
+  else{S.autoBreak='auto'in s?!!s.auto:'autoBreak'in s?!!s.autoBreak:DEF.autoBreak;S.autoFocus=false} // older saves: focus no longer starts by itself after a break
+  if(!['system','light','dark'].includes(S.roomLight))S.roomLight='system';
   if(o.mode in LBL)mode=o.mode;running=!!o.running;endAt=+o.endAt||0;remain=+o.remain||dur(mode);done=Math.min(+o.done||0,S.every);today=o.today||today;
   titles=o.titles||{};city=o.city||null;wxd=o.wxd||null;
   if(Array.isArray(o.vids))vids=o.vids.filter(e=>ytEntry(e)===e);

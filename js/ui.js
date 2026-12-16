@@ -1,18 +1,22 @@
 /* ===== timer ===== */
 function arm(){clearTimeout(to);to=setTimeout(check,Math.max(0,endAt-Date.now())+30)}
-function check(){if(running&&left()<=0)complete(true)}
+const AWAY=12e4; // a session that ended more than 2 min ago ended while you were away
+function check(){if(running&&left()<=0)complete(Date.now()-endAt>AWAY?'away':'end')}
 function start(byHand){audio();if(remain<=0)remain=dur(mode);endAt=Date.now()+remain;running=true;arm();if(byHand&&mode==='focus')nudgeVideo();after()}
 function pause(){remain=left();running=false;clearTimeout(to);after()}
 const toggle=()=>running?pause():start(true);
 function reset(){running=false;clearTimeout(to);remain=dur(mode);after()}
 function setMode(m){if(m===mode&&!running&&remain===dur(m))return;mode=m;running=false;clearTimeout(to);remain=dur(m);if(m==='focus'&&done>=S.every)done=0;after()}
 function after(){paint();save()}
-function complete(snd,skip){let next;const from=mode;
-  if(mode==='focus'){if(!skip){roll();today.n++;today.m+=S.focus}done=Math.min(done+1,S.every);next=done>=S.every?'long':'short'}
+/* how: 'end' (on time), 'away' (overdue: no chime, no auto start) or 'skip'.
+   Skipping focus goes to a short break without filling a dot or counting it, unless the dots are already full. */
+function complete(how){let next;const from=mode,skip=how==='skip';
+  if(mode==='focus'){if(!skip){roll();today.n++;today.m+=S.focus;done=Math.min(done+1,S.every)}next=done>=S.every?'long':'short'}
   else{if(mode==='long')done=0;next='focus'}
   mode=next;remain=dur(mode);running=false;clearTimeout(to);
-  if(snd)chime(next==='long'?'long':next==='short'?'break':'focus');
-  announce(!skip&&from==='focus'&&next==='long');if(S.auto)start();else after()}
+  if(how==='end')chime(next==='long'?'long':next==='short'?'break':'focus');
+  announce(how==='end'&&from==='focus'&&next==='long');
+  if(how!=='away'&&(next==='focus'?S.autoFocus:S.autoBreak))start();else after()}
 
 /* ===== island: mini bar -> compact on hover of the bar -> open on click ===== */
 const isl=$('#island'),hot=$('#hot');let ist='compact',hov=false,opened=false,closeT=0,lastTxt='',lastMode='';
@@ -53,7 +57,7 @@ const LIGHT=[['system','System'],['light','Light'],['dark','Dark']];
 const PAGES={
   root:{t:'Settings',h:()=>`<div class="grp">${[['timer','Timer',`${S.focus} / ${S.short} / ${S.long} min`],['videos','Videos',vids.length?vids.length+' in list':'None'],['sound','Sound',S.vol>0?Math.round(S.vol*100)+'%':'Off'],['room','Room',city?city.name:LIGHT.find(l=>l[0]===S.roomLight)[1]]].map(nav).join('')}</div>`},
   timer:{t:'Timer',h:()=>`<div class="grp">${STEPS.map(([k,l,u])=>`<div class="row"><span>${l}</span><div class="step"><button data-k="${k}" data-d="-1" aria-label="Decrease ${l}">${ICON.minus}</button><output id="o-${k}">${S[k]} <small>${u}</small></output><button data-k="${k}" data-d="1" aria-label="Increase ${l}">${ICON.plus}</button></div></div>`).join('')}</div>
-    <div class="grp"><label class="row"><span>Start the next session automatically</span><input type="checkbox" class="sw" data-tg="auto"${S.auto?' checked':''}></label></div>`},
+    <div class="grp"><label class="row"><span>Start breaks automatically</span><input type="checkbox" class="sw" data-tg="autoBreak"${S.autoBreak?' checked':''}></label><label class="row"><span>Start focus automatically</span><input type="checkbox" class="sw" data-tg="autoFocus"${S.autoFocus?' checked':''}></label></div>`},
   videos:{t:'Videos',h:()=>`<div class="grp vgrp">${listHTML()}</div><p class="note">Videos and playlists play in list order and keep playing through your breaks. Paste a playlist link (or any link with list= in it) to add the whole playlist.</p>`},
   sound:{t:'Sound',h:()=>`<div class="grp"><div class="row"><span>Chime volume</span><input type="range" data-r="vol" min="0" max="1" step=".05" value="${S.vol}" aria-label="Chime volume"></div></div><p class="note">The chime plays when a session ends. Set it to zero to turn it off.</p>`},
   room:{t:'Room',h:()=>`<div class="lbl">Weather</div><div class="grp"><form class="srch" id="wsf"><input id="wq" placeholder="Search for a city" autocomplete="off" aria-label="City"><button class="pbtn">Search</button></form><div id="wres"></div>
